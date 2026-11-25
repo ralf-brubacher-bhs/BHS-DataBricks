@@ -1,0 +1,2 @@
+# Runtime dependency of src/step1_inventory (installed by the notebook's %pip cell in Databricks).
+sqlglot==30.23.0

@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Databricks
+.databricks/
+.bundle/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*.docx
+
+# HIPAA: never commit data extracts, query results or local exports.
+# Inventory outputs can contain view SQL with literal identifiers (possible PHI)
+# and owner e-mails (PII). Keep them in the governed catalog only.
+data/
+exports/
+*.csv
+*.parquet
+*.xlsx
+.env
+*.pem

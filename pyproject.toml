@@ -1,0 +1,20 @@
+[project]
+name = "bhs-databricks-platinum"
+version = "0.1.0"
+description = "Platinum layer redesign on Databricks Unity Catalog: step 1 view inventory and supporting tooling."
+requires-python = ">=3.10"
+dependencies = [
+    # Pinned on purpose: classification and fingerprints depend on the parser version.
+    # Upgrade only together with a passing test run.
+    "sqlglot==30.23.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+# The Databricks notebook imports `view_classifier` from its own folder, so tests
+# use the same flat import instead of a package path.
+pythonpath = ["src/step1_inventory"]
+testpaths = ["tests", "src/step1_inventory/view_classifier.py"]
+addopts = "-q --doctest-modules --import-mode=importlib"
