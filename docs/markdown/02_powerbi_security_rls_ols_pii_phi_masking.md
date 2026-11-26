@@ -459,8 +459,6 @@ Short recommendation list:
 
 ## Sources
 
-All pages opened on 2026-11-25.
-
 **Databricks (Azure Databricks docs on Microsoft Learn)**
 
 - [Power BI with Azure Databricks](https://learn.microsoft.com/azure/databricks/partners/bi/power-bi)
