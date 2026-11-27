@@ -1,8 +1,8 @@
 # Agents on Databricks: a basic guide
 
-Oct 31, 2026 · @Ralf
+Nov 27, 2026 · @Ralf
 
-**Documentation verification:** verified against Microsoft Learn on Nov 25, 2026. Azure Databricks changes frequently; recheck links and preview/beta status before production use.
+**Documentation verification:** verified against Microsoft Learn on Nov 27, 2026. Azure Databricks changes frequently; recheck links and preview/beta status before production use.
 
 ## What an agent is and what it does
 
@@ -21,12 +21,12 @@ What sets it apart from a simple chatbot is the loop *reason → call a tool →
 
 ## How agents are built: the two recommended paths
 
-Azure Databricks provides two recommended paths for new agents: **Genie Agents** (low-code, over data) and **custom agents built with the Agent Bricks CLI** (code). The documentation marks earlier products as *legacy*: Knowledge Assistant, Supervisor Agent and agents deployed on Model Serving ([Legacy](https://learn.microsoft.com/azure/databricks/agents/legacy/)).
+Azure Databricks provides two recommended paths for new agents: **Genie Agents** (low-code, over data) and **custom agents built with the Agent Bricks CLI** (code). The CLI is in Beta. The documentation marks earlier products as *legacy*: Knowledge Assistant, Supervisor Agent and agents deployed on Model Serving ([Legacy](https://learn.microsoft.com/azure/databricks/agents/legacy/)).
 
 | Path | Who uses it | What gets built | How it is created | Status |
 | --- | --- | --- | --- | --- |
 | [Genie Agents](https://learn.microsoft.com/azure/databricks/genie-agents/) (formerly Genie Spaces) | Data analysts | Natural-language chat over UC tables that returns SQL, results and charts; supports files in UC volumes | In the UI: pick tables, add instructions, example SQL, metrics and verified answers; measure with benchmarks | Recommended |
-| [Custom agent with the Agent Bricks CLI](https://learn.microsoft.com/azure/databricks/agents/custom-agents/agent-bricks-cli) | Engineers | Your own agent with LangGraph or the OpenAI Agents SDK, tools, memory and sessions | `agentbricks init` → `agentbricks dev` → `agentbricks deploy`; resources are declared in `agent.toml` | Recommended |
+| [Custom agent with the Agent Bricks CLI](https://learn.microsoft.com/azure/databricks/agents/custom-agents/agent-bricks-cli) | Engineers | Your own agent with LangGraph or the OpenAI Agents SDK, tools, memory and sessions | `agentbricks init` → `agentbricks dev` → `agentbricks deploy`; resources are declared in `agent.toml` | Recommended; Beta |
 | [Knowledge Assistant](https://learn.microsoft.com/azure/databricks/agents/agent-bricks/knowledge-assistant) and [Supervisor Agent](https://learn.microsoft.com/azure/databricks/agents/agent-bricks/multi-agent-supervisor) | Maintaining existing agents | Document RAG and multi-agent orchestration | UI or CLI `databricks knowledge-assistants` / `supervisor-agents` | Legacy: don't use for new agents |
 | Custom agent on Model Serving (MLflow `ResponsesAgent` + `agents.deploy`) | Maintaining existing agents | Code agent served as an endpoint | Notebook + MLflow + UC registration | Legacy: migrate to Databricks Apps |
 
@@ -55,7 +55,7 @@ Azure Databricks proposes five steps and recommends starting with the simplest d
 1. **Define the use case and success criteria.** Which questions it must answer, with which data, and what a correct answer looks like.
 2. **Build the first agent.** A Genie Agent from the UI, or `agentbricks init --framework langgraph|openai` for a custom agent.
 3. **Evaluate and iterate with MLflow.** MLflow Tracing records every step (LLM and tool calls). `mlflow.genai.evaluate()` runs *scorers* over an evaluation dataset: LLM judges such as Correctness, Completeness or Fluency, your own scorers and expert feedback ([Evaluate and improve](https://learn.microsoft.com/azure/databricks/mlflow3/genai/eval-monitor/)).
-4. **Deploy.** `agentbricks deploy` publishes the agent to **Agent Runtime**, which runs on Databricks Apps: it provisions resources, grants permissions to the service principal and returns an authenticated endpoint ([Deploy agents](https://learn.microsoft.com/azure/databricks/agents/deploy/)). It is queried through the invocation API.
+4. **Deploy.** `agentbricks deploy` publishes the agent to **Agent Runtime** on managed Databricks Apps compute. AgentKit's recommended `DurableAgentServer` serves the invocation API and provides durable, ordered, recoverable runs. The deploy provisions resources, grants permissions to the service principal and returns an authenticated endpoint ([Deploy agents](https://learn.microsoft.com/azure/databricks/agents/deploy/)).
 5. **Monitor in production.** The same scorers run on a sample of real traffic, and the findings flow back into the evaluation dataset.
 
 An operational detail: `agentbricks deploy` only grants permissions on what `agent.toml` declares. The tables behind a Genie Agent must be granted by hand; if a required grant is missing, the deployment stops and the previous version keeps running.
@@ -320,7 +320,7 @@ For broad questions over many governed data assets, expose the Genie One MCP ser
 
 ## Minimal custom agent example
 
-The core Agent Bricks workflow is after installing the Databricks and Agent Bricks CLIs ([Quickstart](https://learn.microsoft.com/azure/databricks/agents/quickstart)):
+The core Agent Bricks workflow is after installing the Databricks CLI, Python 3.11 or above (Python 3.12 recommended), `uv`, and the Agent Bricks CLI ([Quickstart](https://learn.microsoft.com/azure/databricks/agents/quickstart)):
 
 ```bash
 uv tool install databricks-agentbricks
@@ -331,8 +331,10 @@ agentbricks login --profile client
 agentbricks init --framework langgraph sales-agent   # creates the project and agent.toml
 cd sales-agent
 agentbricks dev                                      # local server on :8000
-agentbricks deploy sales-agent                       # publishes to Agent Runtime
+agentbricks deploy                                   # publishes to Agent Runtime
 ```
+
+The CLI records the project name in `agent.toml`, and the quickstart deploys it with `agentbricks deploy` without repeating the name. It creates a Databricks App named `agent-bricks-sales-agent`; the CLI also supports passing the name explicitly for scripts or existing projects.
 
 `agent.toml` declares the managed resources. This example connects a Genie Agent as a tool, running with the permissions of the person asking, and turns on tracing, memory and sessions:
 
@@ -389,7 +391,7 @@ Power BI and the agents consume the same certified layer; gold stays an internal
 
 ## Sources
 
-Official Databricks documentation, consulted on November 25, 2026:
+Official Databricks documentation, consulted on November 27, 2026:
 
 - [Agent Bricks: build agents](https://learn.microsoft.com/azure/databricks/agents/)
 - [What is Agent Bricks?](https://learn.microsoft.com/azure/databricks/agents/concepts/)
@@ -397,6 +399,8 @@ Official Databricks documentation, consulted on November 25, 2026:
 - [Agent Bricks CLI](https://learn.microsoft.com/azure/databricks/agents/custom-agents/agent-bricks-cli)
 - [MCP servers and agent tools](https://learn.microsoft.com/azure/databricks/agents/mcp-tools/)
 - [Deploy agents on Azure Databricks](https://learn.microsoft.com/azure/databricks/agents/deploy/)
+- [AgentKit and Agent Server](https://learn.microsoft.com/azure/databricks/agents/deploy/agent-server)
+- [Agent Runtime](https://learn.microsoft.com/azure/databricks/agents/deploy/agent-runtime)
 - [Genie Agents](https://learn.microsoft.com/azure/databricks/genie-agents/)
 - [Legacy agent offerings](https://learn.microsoft.com/azure/databricks/agents/legacy/)
 - [Evaluate and improve (MLflow 3)](https://learn.microsoft.com/azure/databricks/mlflow3/genai/eval-monitor/)

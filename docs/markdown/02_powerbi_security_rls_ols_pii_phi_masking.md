@@ -1,6 +1,6 @@
 # Security for Power BI on Databricks: RLS, OLS and PII/PHI masking
 
-Nov 25, 2026 · @Ralf
+Nov 27, 2026 · @Ralf
 
 ## Summary
 
@@ -13,7 +13,7 @@ Recommendation for the platinum layer:
 3. **Use GRANTs and OLS for object visibility,** never perspectives or hidden columns.
 4. **Keep end users as workspace Viewers** (or app audience). RLS and OLS do not apply to Admin, Member or Contributor roles.
 
-Feature status checked on 2026-11-25 against official documentation: UC table-level row filters and column masks and ABAC row-filter and column-mask policies on tables are generally available. ABAC on views, metastore-level policies, identity attributes and context attributes in policies are Beta. Power BI OLS can now be authored in Power BI Desktop TMDL view or in Tabular Editor.
+Feature status checked on 2026-11-27 against official documentation: UC table-level row filters and column masks and ABAC row-filter and column-mask policies on tables are generally available. ABAC on views, metastore-level policies, identity attributes and context attributes in policies are Beta. Power BI OLS can now be authored in Power BI Desktop TMDL view or in Tabular Editor.
 
 ## 1. Identity flow: who Databricks thinks is querying
 
@@ -46,10 +46,10 @@ Only the top path lets UC tell viewers apart. In the other two, UC still protect
 
 UC offers four mechanisms that combine; Databricks recommends ABAC policies as the default for row filters and column masks at scale ([Control access to sensitive data](https://learn.microsoft.com/azure/databricks/getting-started/starter-journey/data-access-control/)).
 
-| Mechanism | Security type | Scope | Status (2026-11-25) | Use in the platinum layer |
+| Mechanism | Security type | Scope | Status (2026-11-27) | Use in the platinum layer |
 | --- | --- | --- | --- | --- |
 | [Privileges (GRANT/REVOKE)](https://learn.microsoft.com/azure/databricks/data-governance/unity-catalog/manage-privileges/) | Object-level (catalog, schema, table, view, function) | Any object | GA | OLS equivalent: who may see a table or certified view at all |
-| [ABAC row filter and column mask policies](https://learn.microsoft.com/azure/databricks/data-governance/unity-catalog/abac/) | Row and column value level | Every table under a catalog/schema matching governed tags | GA on tables, MVs and streaming tables; Beta on views and at metastore level | Default for PII/PHI masks and for broad row filters |
+| [ABAC row filter and column mask policies](https://learn.microsoft.com/azure/databricks/data-governance/unity-catalog/abac/) | Row and column value level | Every table under a catalog/schema matching governed tags | Status checked 2026-11-27: GA on tables, MVs and streaming tables; Beta on views and at metastore level | Default for PII/PHI masks and for broad row filters |
 | [Table-level row filters and column masks](https://learn.microsoft.com/azure/databricks/tables/row-and-column-filters) | Row and column value level | One table | GA | Exceptions with table-specific logic |
 | [Dynamic views](https://learn.microsoft.com/azure/databricks/views/dynamic) | Row, column, masking inside a view | One view | GA | Curated or joined outputs for a group that has no access to base tables |
 

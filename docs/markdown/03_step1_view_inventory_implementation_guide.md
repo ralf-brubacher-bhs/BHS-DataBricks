@@ -1,6 +1,6 @@
 # Step 1 View Inventory: Implementation Guide
 
-Nov 25, 2026 · @Ralf
+Nov 27, 2026 · @Ralf
 
 ## Overview
 
@@ -16,7 +16,7 @@ The inventory runs as one Databricks notebook. It reads only Unity Catalog metad
 
 The job reads three metadata sources, classifies each view in Python on the driver, and overwrites two tables that only the governance group can read.
 
-Outputs land in `<output_catalog>.<output_schema>`: `view_inventory` (one row per view) and `view_redundancy` (duplicate and filter-only groups). Source files are in the project folder `platinum/step1_inventory/`.
+Outputs land in `<output_catalog>.<output_schema>`: `view_inventory` (one row per view) and `view_redundancy` (duplicate and filter-only groups). In this repository, the source files are under `src/step1_inventory/`, with tests under `tests/step1_inventory/`.
 
 ## Prerequisites
 
@@ -48,7 +48,7 @@ Keep the sqlglot pin. Classification and fingerprints depend on its parser, so u
 
 Put all three files in the same folder of a Databricks Git folder backed by the team's repository. The notebook does `from view_classifier import classify_view`, which only works when the module sits next to the notebook.
 
-1. Commit the folder to the client repository, for example `platinum/step1_inventory/`. Keep `__pycache__/` and `.pytest_cache/` in `.gitignore`.
+1. Commit the repository folders `src/step1_inventory/` and `tests/step1_inventory/`. Keep `__pycache__/` and `.pytest_cache/` in `.gitignore`.
 2. In the workspace, open **Workspace > Create > Git folder**, and clone the repository (for example under `/Workspace/Users/<you>/` for development, or a shared `/Workspace/Shared/platinum/` folder for the production job).
 3. Open `01_view_inventory.py`. Databricks recognizes the `# Databricks notebook source` header and shows it as a notebook. `view_classifier.py` and the test file stay plain workspace files.
 
@@ -58,29 +58,26 @@ Do not upload the files to a UC volume or DBFS. The notebook's import relies on 
 
 ## Run the unit tests
 
-Run the tests before every change to `view_classifier.py` and before any sqlglot upgrade. They need no Spark and finish in under a second; the current result is 8 tests and 4 docstring examples passing.
+Run the tests before every change to `view_classifier.py` and before any sqlglot upgrade. They need no Spark and finish in under a second; the current result is 10 passing checks: 8 unit tests and 2 doctest items covering 4 examples.
 
 ```bash
-cd platinum/step1_inventory
-python -m venv .venv && source .venv/bin/activate
-pip install sqlglot==30.23.0 pytest
-python -m pytest -q                      # 8 unit tests
-python -m doctest -v view_classifier.py  # 4 docstring examples
+cd <repository-root>
+python -m pip install -r requirements-dev.txt
+python -m pytest -q                      # unit tests and doctests
 ```
 
-In CI, run the same two commands on every pull request that touches the folder. A GitHub Actions job is enough:
+In CI, run the same two commands on every pull request that touches the folder. A GitHub Actions job is enough. Put the file at `.github/workflows/tests.yml`:
 
 ```yaml
 jobs:
   test-view-classifier:
     runs-on: ubuntu-latest
-    defaults: { run: { working-directory: platinum/step1_inventory } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - run: pip install sqlglot==30.23.0 pytest
-      - run: python -m pytest -q && python -m doctest view_classifier.py
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest
 ```
 
 Test data must stay synthetic. Never paste a real view definition into a test if its filters hold member IDs, names or other PHI.
@@ -127,7 +124,7 @@ resources:
       tasks:
         - task_key: inventory
           notebook_task:
-            notebook_path: ./platinum/step1_inventory/01_view_inventory.py
+            notebook_path: ./src/step1_inventory/01_view_inventory.py
             base_parameters:
               catalogs: ""
               output_catalog: governance

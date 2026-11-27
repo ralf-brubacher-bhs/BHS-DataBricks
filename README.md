@@ -45,19 +45,18 @@ The notebook and `view_classifier.py` stay in the same folder on purpose: the no
 | 02 | Security for Power BI on Databricks: RLS, OLS and PII/PHI masking | Which identity Unity Catalog sees per Power BI mode, UC row filters and ABAC masks, Power BI RLS/OLS, recommended design | [Open](https://claude.ai/artifact/1ub1HFxNWj3oEseMwRGAAW) |
 | 03 | Step 1 View Inventory: Implementation Guide | Prerequisites, grants, deployment, scheduling, output tables, HIPAA controls, validation queries, troubleshooting, cost | [Open](https://claude.ai/artifact/LTxh3B22vaaLMJabGzvK4L) |
 
-The online versions are the living copies and include interactive diagrams, which the Markdown and Word exports replace with a short note and a link. Exported on 2026-11-25.
+The online versions are the living copies and include interactive diagrams, which the Markdown and Word exports replace with a short note and a link. Exported on 2026-11-27.
 
-**Path note for document 03.** The guide was written against the original folder `platinum/step1_inventory/`. In this repository the same files are split into `src/step1_inventory/` (notebook + classifier) and `tests/step1_inventory/` (tests). When you follow the guide, use `src/step1_inventory/01_view_inventory.py` as the notebook path (for example in a bundle's `notebook_path`) and run tests from the repository root as shown below.
+**Path note for document 03.** The repository uses `src/step1_inventory/` for the notebook and classifier and `tests/step1_inventory/` for tests. When you follow the guide, use `src/step1_inventory/01_view_inventory.py` as the notebook path (for example in a bundle's `notebook_path`) and run tests from the repository root as shown below.
 
 ## Quick start: run the tests
 
 No Spark is needed; the tests cover the classifier only.
 
 ```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
-pip install -r requirements-dev.txt
-python -m pytest
+# Windows, from the repository root
+C:\venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+C:\venv\Scripts\python.exe -m pytest
 ```
 
 Expected result: `10 passed` (8 unit tests and 2 doctest items covering 4 docstring examples).
